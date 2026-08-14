@@ -1,0 +1,16 @@
+  topics:
+    - name:     safety_stop
+      topic:    /safety/cmd_vel
+      timeout:  0.5
+      priority: 100
+
+    - name:     joystick
+      topic:    /joy/cmd_vel
+      timeout:  0.5
+      priority: 90
+
+    - name:     navigation
+      topic:    /nav/cmd_vel
+      timeout:  0.5
+      priority: 10
+  locks: []

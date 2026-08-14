@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!--
+  ground_truth.xacro
+  ==================
+  Publishes the TRUE pose and twist of the chair straight from Gazebo's
+  physics engine, independent of wheel odometry or SLAM. Everything in the
+  analysis (velocity error, turning radius, odometry drift, localisation
+  error) is measured RELATIVE to this signal, so it must be present for any
+  quantitative result.
+
+  Output topic : /ground_truth/state   (nav_msgs/Odometry)
+      pose.pose      -> true x, y, yaw in the world frame
+      twist.twist    -> true linear.x and angular.z
+
+  HOW TO USE
+  ==========
+  1. Copy this file into  urdf/
+  2. In wheelchair.xacro, add next to the other includes:
+
+         <xacro:include filename="$(find wheelchair_description)/urdf/ground_truth.xacro" />
+
+     and near the bottom (after the robot links exist) call:
+
+         <xacro:ground_truth_plugin body="base_link" update_rate="50.0" />
+
+  NOTE: bodyName MUST be a real link. base_link is safe. Do not point it at
+  base_footprint (that is a massless frame, not a physics body).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="ground_truth_plugin" params="body:=base_link update_rate:=50.0">
+    <gazebo>
+      <plugin name="ground_truth_p3d" filename="libgazebo_ros_p3d.so">
+        <alwaysOn>true</alwaysOn>
+        <updateRate>${update_rate}</updateRate>
+        <bodyName>${body}</bodyName>
+        <topicName>/ground_truth/state</topicName>
+        <!-- Empty frameName = report in the Gazebo world frame -->
+        <frameName>world</frameName>
+        <gaussianNoise>0.0</gaussianNoise>
+        <xyzOffset>0 0 0</xyzOffset>
+        <rpyOffset>0 0 0</rpyOffset>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<!--
+  wheelchair_wheels.xacro  (CORRECTED for TDX SP2 centre-wheel drive)
+  ==================================================================
+  6-wheel layout, exactly like the real chair:
+      2 x driven wheels  - centre, continuous joints (the diff-drive pair)
+      2 x front casters   - ball casters, fixed, low friction
+      2 x rear casters    - ball casters, fixed, low friction
+
+  WHY THE OLD FILE LOOKED WRONG:
+  The previous caster_wheel_set built FOUR casters each (inner+outer,
+  left+right) = 8 casters, which overlapped each other and the drive wheels.
+  This version builds exactly two casters per set (left+right).
+
+  Casters are modelled as SPHERES with low friction. A sphere is the standard
+  Gazebo caster approximation: it rolls in every direction, so it does not
+  fight the chair when it turns on the spot (a fixed cylinder would).
+
+  HEIGHT: every wheel's origin z = radius - (ground_clearance + body_height/2)
+  places the wheel's contact point exactly on the floor (z=0 world), so the
+  chassis floats at 'ground_clearance' and nothing sinks or hovers.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================== DRIVE WHEELS (cylinders) ===================== -->
+  <xacro:macro name="wheel_geometry" params="radius width">
+    <visual>
+      <origin xyz="0 0 0" rpy="${pi/2.0} 0 0" />
+      <geometry><cylinder radius="${radius}" length="${width}" /></geometry>
+      <material name="drive_wheel_black" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${pi/2.0} 0 0" />
+      <geometry><cylinder radius="${radius}" length="${width}" /></geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="drive_wheel"
+      params="side y_sign radius width mass separation x_offset ground_clearance body_height mu1 mu2">
+    <link name="${side}_drive_wheel_link">
+      <xacro:wheel_geometry radius="${radius}" width="${width}" />
+      <xacro:cylinder_inertia mass="${mass}" radius="${radius}" width="${width}" />
+    </link>
+    <joint name="${side}_drive_wheel_joint" type="continuous">
+      <parent link="base_link" />
+      <child  link="${side}_drive_wheel_link" />
+      <origin xyz="${x_offset} ${y_sign * separation/2.0} ${radius - (ground_clearance + body_height/2.0)}"
+              rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+      <limit effort="100" velocity="20" />
+      <dynamics damping="0.1" friction="0.0" />
+    </joint>
+    <gazebo reference="${side}_drive_wheel_link">
+      <mu1>${mu1}</mu1>
+      <mu2>${mu2}</mu2>
+      <material>Gazebo/Black</material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:macro name="drive_wheel_pair"
+      params="radius width mass separation x_offset ground_clearance body_height mu1 mu2">
+    <xacro:drive_wheel side="left"  y_sign="1"  radius="${radius}" width="${width}" mass="${mass}"
+        separation="${separation}" x_offset="${x_offset}" ground_clearance="${ground_clearance}"
+        body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+    <xacro:drive_wheel side="right" y_sign="-1" radius="${radius}" width="${width}" mass="${mass}"
+        separation="${separation}" x_offset="${x_offset}" ground_clearance="${ground_clearance}"
+        body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+  </xacro:macro>
+
+  <!-- ===================== CASTERS (ball / sphere) ====================== -->
+  <xacro:macro name="caster"
+      params="name x y radius mass ground_clearance body_height mu">
+    <link name="${name}_caster_link">
+      <visual>
+        <geometry><sphere radius="${radius}" /></geometry>
+        <material name="caster_wheel_dark" />
+      </visual>
+      <collision>
+        <geometry><sphere radius="${radius}" /></geometry>
+      </collision>
+      <xacro:sphere_inertia mass="${mass}" radius="${radius}" />
+    </link>
+    <joint name="${name}_caster_joint" type="fixed">
+      <parent link="base_link" />
+      <child  link="${name}_caster_link" />
+      <origin xyz="${x} ${y} ${radius - (ground_clearance + body_height/2.0)}" rpy="0 0 0" />
+    </joint>
+    <gazebo reference="${name}_caster_link">
+      <mu1>${mu}</mu1>
+      <mu2>${mu}</mu2>
+      <material>Gazebo/DarkGrey</material>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- One left + one right caster at longitudinal position x -->
+  <xacro:macro name="caster_pair"
+      params="prefix x radius mass y_offset ground_clearance body_height mu">
+    <xacro:caster name="${prefix}_left"  x="${x}" y="${ y_offset}" radius="${radius}" mass="${mass}"
+        ground_clearance="${ground_clearance}" body_height="${body_height}" mu="${mu}" />
+    <xacro:caster name="${prefix}_right" x="${x}" y="${-y_offset}" radius="${radius}" mass="${mass}"
+        ground_clearance="${ground_clearance}" body_height="${body_height}" mu="${mu}" />
+  </xacro:macro>
+
+</robot>

@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="wheelchair_gazebo" params="drive_wheel_separation drive_wheel_radius">
+<gazebo>
+      <plugin name="diff_drive_controller" filename="libgazebo_ros_diff_drive.so">
+        <legacyMode>false</legacyMode>
+        <alwaysOn>true</alwaysOn>
+        <updateRate>50</updateRate>
+
+        <leftJoint>left_drive_wheel_joint</leftJoint>
+        <rightJoint>right_drive_wheel_joint</rightJoint>
+
+        <wheelSeparation>${drive_wheel_separation}</wheelSeparation>
+        <wheelDiameter>${2.0 * drive_wheel_radius}</wheelDiameter>
+
+        <wheelTorque>20</wheelTorque>
+        <wheelAcceleration>1.0</wheelAcceleration>
+
+        <commandTopic>cmd_vel</commandTopic>
+        <odometryTopic>odom</odometryTopic>
+        <odometryFrame>odom</odometryFrame>
+        <robotBaseFrame>base_footprint</robotBaseFrame>
+
+        <publishOdomTF>true</publishOdomTF>
+        <publishWheelTF>false</publishWheelTF>
+        <publishWheelJointState>true</publishWheelJointState>
+        <odometrySource>world</odometrySource>
+      </plugin>
+    </gazebo>
+
+  <xacro:arg name="lidar_fov_deg" default="270" />
+<gazebo reference="lidar_link">
+      <sensor type="ray" name="lidar_sensor">
+        <pose>0 0 0 0 0 0</pose>
+        <visualize>true</visualize>
+        <update_rate>10</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>${int(720 * $(arg lidar_fov_deg) / 270.0)}</samples>
+              <resolution>1</resolution>
+              <min_angle>${-1 * $(arg lidar_fov_deg) * pi / 360.0}</min_angle>
+              <max_angle>${$(arg lidar_fov_deg) * pi / 360.0}</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.15</min>
+            <max>8.0</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </ray>
+        <plugin name="lidar_controller" filename="libgazebo_ros_laser.so">
+          <topicName>scan</topicName>
+          <frameName>lidar_link</frameName>
+        </plugin>
+      </sensor>
+    </gazebo>
+
+	<xacro:macro name="tof_gazebo" params="name">
+      <gazebo reference="tof_${name}_link">
+        <sensor type="ray" name="tof_${name}_sensor">
+          <pose>0 0 0 0 0 0</pose>
+          <visualize>true</visualize>
+          <update_rate>10</update_rate>
+          <ray>
+            <scan>
+              <horizontal>
+                <samples>3</samples>
+                <resolution>1</resolution>
+                <min_angle>-0.13</min_angle>
+                <max_angle>0.13</max_angle>
+              </horizontal>
+            </scan>
+            <range>
+              <min>0.02</min>
+              <max>1.2</max>
+              <resolution>0.01</resolution>
+            </range>
+          </ray>
+          <plugin name="tof_${name}_plugin" filename="libgazebo_ros_range.so">
+            <topicName>/tof/${name}</topicName>
+            <frameName>tof_${name}_link</frameName>
+            <radiation>infrared</radiation>
+            <fov>0.26</fov>
+          </plugin>
+        </sensor>
+      </gazebo>
+    </xacro:macro>
+
+    <xacro:tof_gazebo name="side_left" />
+    <xacro:tof_gazebo name="side_right" />
+    <xacro:tof_gazebo name="rear_left" />
+    <xacro:tof_gazebo name="rear_right" />
+</xacro:macro> 
+</robot>
+

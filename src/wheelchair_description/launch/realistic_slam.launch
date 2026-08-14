@@ -1,0 +1,19 @@
+<launch>
+  <arg name="world" default="$(find wheelchair_description)/worlds/large_room.world"/>
+  <include file="$(find wheelchair_description)/launch/gazebo_realistic.launch">
+    <arg name="world" value="$(arg world)"/>
+  </include>
+  <!-- our own clean odom->base_footprint TF -->
+  <node name="odom_tf" pkg="wheelchair_description" type="odom_tf.py" output="screen"/>
+  <!-- gmapping -->
+  <node pkg="gmapping" type="slam_gmapping" name="slam_gmapping" output="screen">
+    <param name="base_frame" value="base_footprint"/>
+    <param name="odom_frame" value="odom"/>
+    <param name="maxUrange"  value="11.0"/>
+    <param name="delta"      value="0.05"/>
+    <param name="xmin" value="-15"/><param name="ymin" value="-15"/>
+    <param name="xmax" value="15"/><param name="ymax" value="15"/>
+    <param name="map_update_interval" value="1.0"/>
+    <remap from="scan" to="/scan"/>
+  </node>
+</launch>

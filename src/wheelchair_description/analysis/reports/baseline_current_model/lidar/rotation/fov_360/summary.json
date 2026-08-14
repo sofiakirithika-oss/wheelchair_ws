@@ -1,0 +1,12 @@
+{
+  "config": "fov_360",
+  "fov_deg": 360.0,
+  "coverage_pct": 83.4,
+  "blind_wedge_deg": 0.0,
+  "self_occlusion_pct": 16.7,
+  "mean_wall_range_m": 3.176,
+  "front_m": 3.736,
+  "left_m": 3.911,
+  "right_m": 3.892,
+  "rear_m": 0.519
+}

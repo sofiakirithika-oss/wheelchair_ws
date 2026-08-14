@@ -1,0 +1,18 @@
+{
+  "world": "medium_room",
+  "samples": 375,
+  "lidar_min_m": 0.205,
+  "lidar_mean_m": 1.747,
+  "lidar_pct_maxrange": 0.0,
+  "lidar_pct_within_1m": 38.3,
+  "path_len_m": 0.675,
+  "closest_obstacle_m": 0.205,
+  "tof_side_left_active_pct": 100.0,
+  "tof_side_left_mean_m": 0.048,
+  "tof_side_right_active_pct": 100.0,
+  "tof_side_right_mean_m": 0.048,
+  "tof_rear_left_active_pct": 100.0,
+  "tof_rear_left_mean_m": 0.02,
+  "tof_rear_right_active_pct": 100.0,
+  "tof_rear_right_mean_m": 0.02
+}

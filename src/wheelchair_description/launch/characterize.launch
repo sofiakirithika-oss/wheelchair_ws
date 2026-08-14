@@ -1,0 +1,54 @@
+<launch>
+  <!--
+    characterize.launch
+    ===================
+    Minimal, isolated plant for characterisation: world + robot + ground-truth
+    plugin ONLY. No twist_mux, no move_base, no safety_node - so the commander
+    is the sole publisher on /cmd_vel and you measure the plant, not the stack.
+
+    Sensor-placement study: override any mounting offset on the command line,
+    e.g.
+        roslaunch wheelchair_description characterize.launch \
+            world:=$(rospack find wheelchair_description)/worlds/test_room.world \
+            lidar_z:=0.45 tof_side_x:=-0.15
+
+    Then, in a second terminal, run the commander:
+        rosrun wheelchair_description characterization_commander.py \
+            _out:=~/runs/test_room_lidar_high.csv _tag:=test_room_lidar_high
+  -->
+
+  <arg name="world" default="$(find wheelchair_description)/worlds/large_room.world" />
+  <arg name="gui"   default="true" />   <!-- set false for headless batch runs -->
+
+
+  <!-- Sensor mounting offsets (defaults = current model) -->
+  <arg name="lidar_x"      default="0.18"  />
+  <arg name="lidar_z"      default="0.325" />
+  <arg name="tof_z"        default="0.105" />
+  <arg name="tof_side_x"   default="0.0"   />
+  <arg name="tof_side_y"   default="0.27"  />
+  <arg name="tof_side_yaw" default="90"    />
+  <arg name="tof_rear_x"   default="-0.30" />
+  <arg name="tof_rear_y"   default="0.15"  />
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name"   value="$(arg world)" />
+    <arg name="paused"       value="false" />
+    <arg name="use_sim_time" value="true" />
+    <arg name="gui"          value="$(arg gui)" />
+  </include>
+
+  <param name="robot_description"
+         command="$(find xacro)/xacro $(find wheelchair_description)/urdf/wheelchair.xacro
+                  lidar_x:=$(arg lidar_x) lidar_z:=$(arg lidar_z)
+                  tof_z:=$(arg tof_z)
+                  tof_side_x:=$(arg tof_side_x) tof_side_y:=$(arg tof_side_y) tof_side_yaw:=$(arg tof_side_yaw)
+                  tof_rear_x:=$(arg tof_rear_x) tof_rear_y:=$(arg tof_rear_y)" />
+
+  <node name="spawn_wheelchair" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model wheelchair -param robot_description -x 0 -y 0 -z 0.1"
+        output="screen" />
+
+  <node name="robot_state_publisher" pkg="robot_state_publisher"
+        type="robot_state_publisher" />
+</launch>

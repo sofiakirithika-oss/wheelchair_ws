@@ -1,0 +1,18 @@
+<launch>
+  <arg name="world" default="$(find wheelchair_description)/worlds/lidar_cov.world"/>
+  <arg name="gui" default="true"/>
+  <arg name="lidar_x" default="0.18"/>   <arg name="lidar_z" default="0.12"/>
+  <arg name="lidar_yaw" default="0"/>    <arg name="lidar_fov_deg" default="270"/>
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world)"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="$(arg gui)"/>
+  </include>
+  <param name="robot_description"
+    command="$(find xacro)/xacro $(find wheelchair_description)/urdf/wheelchair.xacro
+             lidar_x:=$(arg lidar_x) lidar_z:=$(arg lidar_z)
+             lidar_yaw:=$(arg lidar_yaw) lidar_fov_deg:=$(arg lidar_fov_deg)"/>
+  <node name="spawn_wheelchair" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model wheelchair -param robot_description -x 0 -y 0 -z 0.1" output="screen"/>
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+</launch>

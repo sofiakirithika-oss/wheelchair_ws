@@ -1,0 +1,12 @@
+{
+  "config": "tof_high",
+  "verdict": "SAFE STOP",
+  "tripped": true,
+  "collided": false,
+  "reverse_distance_m": 0.0,
+  "stop_margin_m": 1.15,
+  "min_rear_tof_m": 0.02,
+  "trip_time_s": -1.92,
+  "reverse_at_trip_m": 0.0,
+  "margin_at_trip_m": 1.15
+}

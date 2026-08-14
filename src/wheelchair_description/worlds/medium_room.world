@@ -1,0 +1,72 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="medium_room">
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+    <physics type="ode"><real_time_update_rate>1000.0</real_time_update_rate><max_step_size>0.001</max_step_size></physics>
+    <model name="wall_n">
+      <static>true</static><pose>0 2.6 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6.4 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>6.4 0.2 1.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="wall_s">
+      <static>true</static><pose>0 -2.6 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6.4 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>6.4 0.2 1.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="wall_e">
+      <static>true</static><pose>3.1 0 0.75 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>5.4 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>5.4 0.2 1.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="wall_w">
+      <static>true</static><pose>-3.1 0 0.75 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>5.4 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>5.4 0.2 1.5</size></box></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="divider_top">
+      <static>true</static><pose>-1.0 1.475 0.75 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.05 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>2.05 0.2 1.5</size></box></geometry>
+          <material><ambient>0.7 0.7 0.75 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="divider_bot">
+      <static>true</static><pose>-1.0 -1.475 0.75 0 0 1.5708</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.05 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>2.05 0.2 1.5</size></box></geometry>
+          <material><ambient>0.7 0.7 0.75 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="furniture_r">
+      <static>true</static><pose>1.5 1.0 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.6 0.6 0.8</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.6 0.6 0.8</size></box></geometry>
+          <material><ambient>0.6 0.3 0.1 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="furniture_l">
+      <static>true</static><pose>-2.0 -1.0 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.6 0.6 0.8</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.6 0.6 0.8</size></box></geometry>
+          <material><ambient>0.6 0.3 0.1 1</ambient></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

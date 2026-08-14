@@ -1,0 +1,4 @@
+side_left    range 0.02-1.20 m  FOV 14.9 deg  infrared
+side_right   range 0.02-1.20 m  FOV 14.9 deg  infrared
+rear_left    range 0.02-1.20 m  FOV 14.9 deg  infrared
+rear_right   range 0.02-1.20 m  FOV 14.9 deg  infrared

@@ -1,0 +1,37 @@
+<launch>
+
+  <!-- World + robot -->
+  <include file="$(find wheelchair_description)/launch/gazebo_world.launch" />
+
+  <!-- Serve the saved map -->
+  <node name="map_server" pkg="map_server" type="map_server"
+        args="$(find wheelchair_description)/maps/test_room.yaml" />
+
+  <!-- Localization -->
+  <node pkg="amcl" type="amcl" name="amcl" output="screen">
+    <param name="odom_frame_id"   value="odom" />
+    <param name="base_frame_id"   value="base_footprint" />
+    <param name="global_frame_id" value="map" />
+    <param name="scan_topic"      value="scan" />
+    <param name="min_particles"   value="100" />
+    <param name="max_particles"   value="2000" />
+    <param name="update_min_d"    value="0.2" />
+    <param name="update_min_a"    value="0.2" />
+    <param name="transform_tolerance" value="1.0" />
+  </node>
+
+  <!-- Navigation -->
+  <node pkg="move_base" type="move_base" name="move_base" output="screen">
+    <rosparam file="$(find wheelchair_description)/config/nav/move_base.yaml" command="load" />
+    <rosparam file="$(find wheelchair_description)/config/nav/costmap_common.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(find wheelchair_description)/config/nav/costmap_common.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(find wheelchair_description)/config/nav/global_costmap.yaml" command="load" />
+    <rosparam file="$(find wheelchair_description)/config/nav/local_costmap.yaml" command="load" />
+    <rosparam file="$(find wheelchair_description)/config/nav/dwa_local_planner.yaml" command="load" />
+    <remap from="cmd_vel" to="/nav/cmd_vel" />
+  </node>
+
+  <!-- RViz -->
+  <node name="rviz" pkg="rviz" type="rviz" />
+
+</launch>

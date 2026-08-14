@@ -1,0 +1,13 @@
+<launch>
+
+  <include file="$(find wheelchair_description)/launch/gazebo_world.launch" />
+
+  <node pkg="slam_toolbox" type="async_slam_toolbox_node"
+        name="slam_toolbox" output="screen">
+    <rosparam command="load"
+        file="$(find wheelchair_description)/config/slam_toolbox.yaml" />
+  </node>
+
+  <node name="rviz" pkg="rviz" type="rviz" />
+
+</launch>

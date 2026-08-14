@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="nav_eff">
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+    <physics type="ode"><real_time_update_rate>1000.0</real_time_update_rate><max_step_size>0.001</max_step_size></physics>
+    <model name="low_wall_behind">
+      <static>true</static><pose>-1.6 0 0.15 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1 4.0 0.30</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.1 4.0 0.30</size></box></geometry>
+          <material><ambient>0.6 0.3 0.1 1</ambient></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

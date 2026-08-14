@@ -1,0 +1,16 @@
+<launch>
+
+  <!-- Gazebo world + robot + SLAM Toolbox (builds map AND localizes live) -->
+  <include file="$(find wheelchair_description)/launch/slam.launch" />
+
+  <!-- Navigation: move_base, using SLAM's live map -->
+  <node pkg="move_base" type="move_base" name="move_base" output="screen">
+    <rosparam file="$(find wheelchair_description)/config/nav/move_base.yaml" command="load" />
+    <rosparam file="$(find wheelchair_description)/config/nav/costmap_common.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(find wheelchair_description)/config/nav/costmap_common.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(find wheelchair_description)/config/nav/global_costmap.yaml" command="load" />
+    <rosparam file="$(find wheelchair_description)/config/nav/local_costmap.yaml" command="load" />
+    <rosparam file="$(find wheelchair_description)/config/nav/dwa_local_planner.yaml" command="load" />
+  </node>
+
+</launch>

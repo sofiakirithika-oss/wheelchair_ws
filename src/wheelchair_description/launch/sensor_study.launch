@@ -1,0 +1,42 @@
+<launch>
+  <!--
+    sensor_study.launch
+    Gazebo + robot (with sensor-placement overrides) + SLAM in one shot.
+    Drive the SAME fixed path with the commander for each config, save the
+    map, and compare. Motion is identical across configs, so any map
+    difference is due to sensor placement.
+  -->
+  <arg name="world"        default="$(find wheelchair_description)/worlds/test_room.world" />
+  <arg name="gui"          default="true" />
+
+  <!-- sensor overrides (defaults = current model) -->
+  <arg name="lidar_x"      default="0.18"  />
+  <arg name="lidar_z"      default="0.325" />
+  <arg name="tof_z"        default="0.105" />
+  <arg name="tof_side_x"   default="0.0"   />
+  <arg name="tof_side_y"   default="0.27"  />
+  <arg name="tof_side_yaw" default="90"    />
+  <arg name="tof_rear_x"   default="-0.30" />
+  <arg name="tof_rear_y"   default="0.15"  />
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name"   value="$(arg world)" />
+    <arg name="paused"       value="false" />
+    <arg name="use_sim_time" value="true" />
+    <arg name="gui"          value="$(arg gui)" />
+  </include>
+
+  <param name="robot_description"
+         command="$(find xacro)/xacro $(find wheelchair_description)/urdf/wheelchair.xacro
+                  lidar_x:=$(arg lidar_x) lidar_z:=$(arg lidar_z) tof_z:=$(arg tof_z)
+                  tof_side_x:=$(arg tof_side_x) tof_side_y:=$(arg tof_side_y) tof_side_yaw:=$(arg tof_side_yaw)
+                  tof_rear_x:=$(arg tof_rear_x) tof_rear_y:=$(arg tof_rear_y)" />
+
+  <node name="spawn_wheelchair" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model wheelchair -param robot_description -x 0 -y 0 -z 0.1" output="screen" />
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" />
+
+  <node pkg="slam_toolbox" type="async_slam_toolbox_node" name="slam_toolbox" output="screen">
+    <rosparam command="load" file="$(find wheelchair_description)/config/slam_toolbox.yaml" />
+  </node>
+</launch>

@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<!--
+  wheelchair_sensors.xacro  (PARAMETERISED - drop-in replacement)
+  ===============================================================
+  Identical geometry to your current file, EXCEPT every sensor mounting
+  position is now a xacro:arg with its current value as the default. That
+  means the sensor-placement study needs ZERO file edits between runs -
+  you override an offset on the command line:
+
+      xacro wheelchair.xacro lidar_x:=0.25 lidar_z:=0.45
+      xacro wheelchair.xacro tof_side_x:=-0.15 tof_z:=0.06
+
+  and in a launch file:
+
+      command="$(find xacro)/xacro $(find wheelchair_description)/urdf/wheelchair.xacro
+               lidar_x:=$(arg lidar_x) lidar_z:=$(arg lidar_z) ..."
+
+  FRAME NOTE: all offsets are relative to base_link, whose origin sits
+  ground_clearance + body_height/2 = 0.08 + 0.075 = 0.155 m above the floor.
+  So a sensor's height above the FLOOR = 0.155 + <its z arg>.
+  Current lidar_z default 0.325  -> 0.48 m above floor.
+  Current tof_z  default 0.105  -> 0.26 m above floor (matches the 20-30 cm spec).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== SWEEPABLE MOUNTING PARAMETERS (defaults = your current model) ===== -->
+  <xacro:arg name="lidar_x"     default="0.18"  />
+  <xacro:arg name="lidar_z"     default="0.12" />
+  <xacro:arg name="lidar_yaw"   default="0"     />
+
+  <xacro:arg name="tof_z"       default="0.105" />   <!-- height of all four ToF -->
+  <xacro:arg name="tof_side_x"  default="0.0"   />   <!-- fore/aft of the side pair -->
+  <xacro:arg name="tof_side_y"  default="0.27"  />   <!-- half-width of the side pair -->
+  <xacro:arg name="tof_side_yaw" default="90"   />   <!-- outward angle (deg) -->
+  <xacro:arg name="tof_rear_x"  default="-0.30" />   <!-- how far back the rear pair sits -->
+  <xacro:arg name="tof_rear_y"  default="0.15"  />   <!-- half-spacing of the rear pair -->
+
+  <xacro:macro name="wheelchair_sensors" params="body_length body_height">
+
+    <link name="lidar_link">
+      <visual>
+        <geometry><cylinder radius="0.035" length="0.05" /></geometry>
+        <material name="lidar_orange" />
+      </visual>
+      <collision>
+        <geometry><cylinder radius="0.035" length="0.05" /></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.2" />
+        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001" />
+      </inertial>
+    </link>
+    <joint name="lidar_joint" type="fixed">
+      <parent link="base_link" />
+      <child  link="lidar_link" />
+      <origin xyz="$(arg lidar_x) 0 $(arg lidar_z)" rpy="0 0 ${$(arg lidar_yaw) * pi / 180.0}" />
+    </joint>
+
+    <link name="front_camera_link">
+      <visual>
+        <geometry><box size="0.03 0.08 0.03" /></geometry>
+        <material name="camera_blue" />
+      </visual>
+      <collision><geometry><box size="0.03 0.08 0.03" /></geometry></collision>
+      <inertial>
+        <mass value="0.1" />
+        <inertia ixx="0.00005" ixy="0" ixz="0" iyy="0.00005" iyz="0" izz="0.00005" />
+      </inertial>
+    </link>
+    <joint name="front_camera_joint" type="fixed">
+      <parent link="seat_back_link" />
+      <child  link="front_camera_link" />
+      <origin xyz="0.10 0 0.40" rpy="0 ${15.0 * pi / 180.0} 0" />
+    </joint>
+
+    <link name="rear_camera_link">
+      <visual>
+        <geometry><box size="0.03 0.06 0.03" /></geometry>
+        <material name="camera_blue" />
+      </visual>
+      <collision><geometry><box size="0.03 0.06 0.03" /></geometry></collision>
+      <inertial>
+        <mass value="0.08" />
+        <inertia ixx="0.00004" ixy="0" ixz="0" iyy="0.00004" iyz="0" izz="0.00004" />
+      </inertial>
+    </link>
+    <joint name="rear_camera_joint" type="fixed">
+      <parent link="seat_back_link" />
+      <child  link="rear_camera_link" />
+      <origin xyz="-0.06 0 0.40" rpy="0 0 ${pi}" />
+    </joint>
+
+    <xacro:macro name="tof_sensor" params="name x y yaw_deg">
+      <link name="tof_${name}_link">
+        <visual>
+          <geometry><box size="0.02 0.02 0.01" /></geometry>
+          <material name="lidar_orange" />
+        </visual>
+        <collision><geometry><box size="0.02 0.02 0.01" /></geometry></collision>
+        <inertial>
+          <mass value="0.01" />
+          <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001" />
+        </inertial>
+      </link>
+      <joint name="tof_${name}_joint" type="fixed">
+        <parent link="base_link" />
+        <child  link="tof_${name}_link" />
+        <origin xyz="${x} ${y} $(arg tof_z)" rpy="0 0 ${yaw_deg * pi / 180.0}" />
+      </joint>
+    </xacro:macro>
+
+    <xacro:tof_sensor name="side_left"  x="$(arg tof_side_x)" y="$(arg tof_side_y)"  yaw_deg="$(arg tof_side_yaw)" />
+    <xacro:tof_sensor name="side_right" x="$(arg tof_side_x)" y="${-1 * $(arg tof_side_y)}" yaw_deg="${-1 * $(arg tof_side_yaw)}" />
+    <xacro:tof_sensor name="rear_left"  x="$(arg tof_rear_x)" y="$(arg tof_rear_y)"  yaw_deg="180" />
+    <xacro:tof_sensor name="rear_right" x="$(arg tof_rear_x)" y="${-1 * $(arg tof_rear_y)}" yaw_deg="180" />
+
+  </xacro:macro>
+
+</robot>

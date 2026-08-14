@@ -1,0 +1,12 @@
+{
+  "config": "lidar_back",
+  "fov_deg": 270.0,
+  "coverage_pct": 42.9,
+  "blind_wedge_deg": 90.0,
+  "self_occlusion_pct": 42.9,
+  "mean_wall_range_m": 4.394,
+  "front_m": 3.852,
+  "left_m": 0.245,
+  "right_m": 0.239,
+  "rear_m": null
+}

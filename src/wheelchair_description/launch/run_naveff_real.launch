@@ -1,0 +1,17 @@
+<launch>
+  <arg name="model" default="$(find wheelchair_description)/urdf/wheelchair_realistic.xacro"/>
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find wheelchair_description)/worlds/nav_eff.world"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="true"/>
+  </include>
+  <param name="robot_description" command="$(find xacro)/xacro $(arg model)"/>
+  <node name="spawn_wheelchair" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model wheelchair -param robot_description -x 0 -y 0 -z 0.1" output="screen"/>
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+  <node name="safety_node" pkg="wheelchair_description" type="safety_node.py" output="screen"/>
+  <node name="twist_mux" pkg="twist_mux" type="twist_mux" output="screen">
+    <rosparam command="load" file="$(find wheelchair_description)/config/twist_mux.yaml"/>
+    <remap from="cmd_vel_out" to="/cmd_vel_out"/>
+  </node>
+</launch>

@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:macro name="wheel_geometry" params="radius width material_name">
+    <visual>
+      <origin xyz="0 0 0" rpy="${pi/2.0} 0 0" />
+      <geometry>
+        <cylinder radius="${radius}" length="${width}" />
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="${pi/2.0} 0 0" />
+      <geometry>
+        <cylinder radius="${radius}" length="${width}" />
+      </geometry>
+    </collision>
+  </xacro:macro>
+<xacro:macro name="drive_wheel" params="side y_sign radius width mass separation x_offset ground_clearance body_height mu1 mu2">
+    <link name="${side}_drive_wheel_link">
+      <xacro:wheel_geometry radius="${radius}" width="${width}" material_name="drive_wheel_black" />
+      <xacro:cylinder_inertia mass="${mass}" radius="${radius}" width="${width}" />
+    </link>
+<joint name="${side}_drive_wheel_joint" type="continuous">
+      <parent link="base_link" />
+      <child  link="${side}_drive_wheel_link" />
+      <origin xyz="${x_offset} ${y_sign * separation/2.0} ${radius - (ground_clearance + body_height/2.0)}" rpy="0 0 0" />
+      <axis xyz="0 1 0" />
+      <limit effort="100" velocity="10" />
+      <dynamics damping="0.1" friction="0.0" />
+    </joint>
+<gazebo reference="${side}_drive_wheel_link">
+      <mu1>${mu1}</mu1>
+      <mu2>${mu2}</mu2>
+      <material>Gazebo/Black</material>
+    </gazebo>
+  </xacro:macro>
+<xacro:macro name="drive_wheel_pair" params="radius width mass separation x_offset ground_clearance body_height mu1 mu2">
+    <xacro:drive_wheel side="left"  y_sign="1"  radius="${radius}" width="${width}" mass="${mass}" separation="${separation}" x_offset="${x_offset}" ground_clearance="${ground_clearance}" body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+    <xacro:drive_wheel side="right" y_sign="-1" radius="${radius}" width="${width}" mass="${mass}" separation="${separation}" x_offset="${x_offset}" ground_clearance="${ground_clearance}" body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+  </xacro:macro>
+<xacro:macro name="caster_wheel" params="name x_sign y_sign radius width mass x_offset y_offset ground_clearance body_height mu1 mu2">
+    <link name="${name}_caster_link">
+      <xacro:wheel_geometry radius="${radius}" width="${width}" material_name="caster_wheel_dark" />
+      <xacro:cylinder_inertia mass="${mass}" radius="${radius}" width="${width}" />
+    </link>
+    <joint name="${name}_caster_joint" type="fixed">
+      <parent link="base_link" />
+      <child  link="${name}_caster_link" />
+      <origin xyz="${x_sign * x_offset} ${y_sign * y_offset} ${radius - (ground_clearance + body_height/2.0)}" rpy="0 0 0" />
+    </joint>
+    <gazebo reference="${name}_caster_link">
+      <mu1>${mu1}</mu1>
+      <mu2>${mu2}</mu2>
+      <material>Gazebo/DarkGrey</material>
+    </gazebo>
+  </xacro:macro>
+<xacro:macro name="caster_wheel_set" params="prefix x_dir radius width mass x_offset y_offset ground_clearance body_height mu1 mu2">
+    <xacro:caster_wheel name="${prefix}_outer_left"  x_sign="${x_dir * 1}"   y_sign="1"  radius="${radius}" width="${width}" mass="${mass}" x_offset="${x_offset}" y_offset="${y_offset}" ground_clearance="${ground_clearance}" body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+    <xacro:caster_wheel name="${prefix}_outer_right" x_sign="${x_dir * 1}"   y_sign="-1" radius="${radius}" width="${width}" mass="${mass}" x_offset="${x_offset}" y_offset="${y_offset}" ground_clearance="${ground_clearance}" body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+    <xacro:caster_wheel name="${prefix}_inner_left"  x_sign="${x_dir * 0.6}" y_sign="1"  radius="${radius}" width="${width}" mass="${mass}" x_offset="${x_offset}" y_offset="${y_offset}" ground_clearance="${ground_clearance}" body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+    <xacro:caster_wheel name="${prefix}_inner_right" x_sign="${x_dir * 0.6}" y_sign="-1" radius="${radius}" width="${width}" mass="${mass}" x_offset="${x_offset}" y_offset="${y_offset}" ground_clearance="${ground_clearance}" body_height="${body_height}" mu1="${mu1}" mu2="${mu2}" />
+  </xacro:macro>
+</robot>

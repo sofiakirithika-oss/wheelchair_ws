@@ -1,0 +1,17 @@
+<launch>
+
+  <!-- World + robot -->
+  <include file="$(find wheelchair_description)/launch/gazebo_world.launch" />
+
+  <!-- The safety node (now publishing to /safety/cmd_vel) -->
+  <node name="safety_node" pkg="wheelchair_description"
+        type="safety_node.py" output="screen" />
+
+  <!-- twist_mux: arbitrates all command sources -->
+  <node name="twist_mux" pkg="twist_mux" type="twist_mux" output="screen">
+    <rosparam command="load"
+        file="$(find wheelchair_description)/config/twist_mux.yaml" />
+    <remap from="cmd_vel_out" to="/cmd_vel" />
+  </node>
+
+</launch>

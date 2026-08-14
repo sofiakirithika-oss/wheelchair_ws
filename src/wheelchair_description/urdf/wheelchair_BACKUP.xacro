@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<robot name="wheelchair" xmlns:xacro="http://www.ros.org/wiki/xacro">
+	<xacro:include filename="$(find wheelchair_description)/urdf/inertia_macros.xacro" />
+	<xacro:include filename="$(find wheelchair_description)/urdf/wheelchair_wheels.xacro" />
+	<xacro:include filename="$(find wheelchair_description)/urdf/materials.xacro" />
+  	<xacro:include filename="$(find wheelchair_description)/urdf/wheelchair_sensors.xacro" />
+        <xacro:include filename="$(find wheelchair_description)/urdf/wheelchair_gazebo.xacro" /> 
+
+	<xacro:property name="body_length" value="0.60" />
+	<xacro:property name="body_width" value="0.55" />
+	<xacro:property name="body_height" value="0.15" />
+	<xacro:property name="body_mass" value="45.0" />
+	<xacro:property name="ground_clearance" value="0.08" />
+	
+	<!-- Large driven (rear) wheels -->
+ 	 <xacro:property name="drive_wheel_radius"     value="0.178" />
+ 	 <xacro:property name="drive_wheel_width"      value="0.08" />
+ 	 <xacro:property name="drive_wheel_mass"       value="3.5" />
+ 	 <xacro:property name="drive_wheel_separation" value="0.56" />
+ 	 <xacro:property name="drive_wheel_x_offset"   value="0.0" />
+
+ 	 <!-- Small caster (front) wheels -->
+ 	 <xacro:property name="caster_wheel_radius" value="0.06" />
+ 	 <xacro:property name="caster_wheel_width"  value="0.04" />
+ 	 <xacro:property name="caster_wheel_mass"   value="0.6" />
+ 	 <xacro:property name="caster_x_offset"     value="0.24" />
+ 	 <xacro:property name="caster_y_offset"     value="0.235" />
+
+ 	 <!-- Friction: low for casters (slide freely), normal for drive wheels (grip) -->
+ 	 <xacro:property name="caster_mu1" value="0.02" />
+ 	 <xacro:property name="caster_mu2" value="0.02" />
+ 	 <xacro:property name="drive_mu1"  value="1.0" />
+ 	 <xacro:property name="drive_mu2"  value="1.0" /> 
+<link name="base_footprint" /> 
+<joint name="base_footprint_joint" type="fixed"> 
+	<parent link="base_footprint" /> 
+	<child link="base_link" /> 
+	<origin xyz="0 0 ${ground_clearance + body_height/2.0}" rpy="0 0 0" /> 
+</joint> 
+<link name="base_link">
+	<visual>
+		<origin xyz="0 0 0" /> 
+		<geometry> 
+			<box size="${body_length} ${body_width} ${body_height}" />
+		</geometry>
+	</visual> 
+	<collision> 
+		<origin xyz="0 0 0" rpy="0 0 0" /> 
+		<geometry> 
+			<box size="${body_length} ${body_width} ${body_height}" /> 
+		</geometry> 
+	</collision> 
+	<xacro:box_inertia mass="${body_mass}" x="${body_length}" y="${body_width}" z="${body_height}" /> 
+
+</link>
+<!-- Seat-back: a thin vertical panel rising from the rear of the
+       chassis to headrest height, used to mount the cameras realistically -->
+  <link name="seat_back_link">
+    <visual>
+      <geometry>
+        <box size="0.08 ${body_width} 0.85" />
+      </geometry>
+      <material name="chassis_grey" />
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.08 ${body_width} 0.85" />
+      </geometry>
+    </collision>
+    <xacro:box_inertia mass="5.0" x="0.08" y="${body_width}" z="0.85" />
+  </link>
+
+  <joint name="seat_back_joint" type="fixed">
+    <parent link="base_link" />
+    <child  link="seat_back_link" />
+    <origin xyz="${-(body_length/2.0 - 0.04)} 0 ${body_height/2.0 + 0.425}" rpy="0 0 0" />
+  </joint> 
+	<xacro:drive_wheel_pair 
+		radius="${drive_wheel_radius}" width="${drive_wheel_width}"
+     		 mass="${drive_wheel_mass}" separation="${drive_wheel_separation}"
+     		 x_offset="${drive_wheel_x_offset}" ground_clearance="${ground_clearance}"
+     		 body_height="${body_height}"
+     		 mu1="${drive_mu1}" mu2="${drive_mu2}" />
+
+	<xacro:caster_wheel_set
+     		 radius="${caster_wheel_radius}" width="${caster_wheel_width}"
+     		 mass="${caster_wheel_mass}" x_offset="${caster_x_offset}"
+     		 y_offset="${caster_y_offset}" ground_clearance="${ground_clearance}"
+     		 body_height="${body_height}"
+     		 mu1="${caster_mu1}" mu2="${caster_mu2}" />
+	
+	<xacro:wheelchair_sensors body_length="${body_length}" body_height="${body_height}" /> 
+        
+	<xacro:wheelchair_gazebo 
+		drive_wheel_separation="${drive_wheel_separation}"
+		drive_wheel_radius="${drive_wheel_radius}" /> 	
+</robot>

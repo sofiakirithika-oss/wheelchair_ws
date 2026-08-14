@@ -1,0 +1,6 @@
+04/08/2026 
+Lidar - RPLIDARC1 
+Mounting position - Upside down the foot plate of wheelchair 
+Environment: Laboratory EM 1.81 
+Temporary positioning of the Lidar using Foam tape 
+

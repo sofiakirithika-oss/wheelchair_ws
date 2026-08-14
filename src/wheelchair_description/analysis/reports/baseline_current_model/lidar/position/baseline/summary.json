@@ -1,0 +1,12 @@
+{
+  "config": "baseline",
+  "fov_deg": 270.0,
+  "coverage_pct": 58.5,
+  "blind_wedge_deg": 90.0,
+  "self_occlusion_pct": 22.1,
+  "mean_wall_range_m": 3.907,
+  "front_m": 3.694,
+  "left_m": 3.902,
+  "right_m": 3.904,
+  "rear_m": null
+}

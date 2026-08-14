@@ -1,0 +1,12 @@
+{
+  "config": "lidar_low",
+  "fov_deg": 270.0,
+  "coverage_pct": 13.0,
+  "blind_wedge_deg": 90.0,
+  "self_occlusion_pct": 82.6,
+  "mean_wall_range_m": 0.32,
+  "front_m": 0.221,
+  "left_m": 0.26,
+  "right_m": 0.242,
+  "rear_m": null
+}

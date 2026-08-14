@@ -1,0 +1,10 @@
+build/
+devel/
+*.pyc
+__pycache__/
+.catkin_workspace
+
+*.bag
+hardware_slam/bags/
+build/
+devel/
